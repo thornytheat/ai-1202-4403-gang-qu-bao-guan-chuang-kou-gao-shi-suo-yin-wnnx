@@ -36,6 +36,18 @@ class QueueEstimatesObservation:
     def unique_key(self):
         return self.desk_code, self.sampled, self.received, self.schema, self.origin
 
+    @property
+    def business_key(self):
+        # What the reading is about; the delivery instant (received) is not part of its identity.
+        return self.desk_code, self.sampled, self.schema, self.origin
+
+    def is_trusted(self, settings):
+        return self.origin in settings.get('trusted_origins', ())
+
+    def describe(self):
+        return {'identifier': self.desk_code, 'sampled': self.sampled, 'received': self.received,
+                'schema': self.schema, 'unit': self.unit, 'value': self.value, 'origin': self.origin}
+
 
 @dataclass(frozen=True)
 class QueueEstimatesFeature:
@@ -44,7 +56,10 @@ class QueueEstimatesFeature:
     age: int | None
     reason: str | None
     observations: tuple[tuple[str, int], ...] = ()
+    suppressed: tuple[dict, ...] = ()
+    rejected: tuple[dict, ...] = ()
 
     def describe(self):
         return {'field': LABEL, 'value': self.value, 'unit': CURRENT, 'source': self.source,
-                'age': self.age, 'reason': self.reason, 'observations': self.observations}
+                'age': self.age, 'reason': self.reason, 'observations': self.observations,
+                'suppressed': list(self.suppressed), 'rejected': list(self.rejected)}

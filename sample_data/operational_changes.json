@@ -189,6 +189,26 @@
         "origin": "registered"
       },
       {
+        "identifier": "notice-new",
+        "field": "queue_minutes",
+        "sampled": 1780000592,
+        "received": 1780000618,
+        "schema": 2,
+        "unit": "min",
+        "value": 13,
+        "origin": "patrol"
+      },
+      {
+        "identifier": "notice-new",
+        "field": "queue_minutes",
+        "sampled": 1780000595,
+        "received": 1780000619,
+        "schema": 2,
+        "unit": "min",
+        "value": 1,
+        "origin": "crowdsource"
+      },
+      {
         "identifier": "notice-central",
         "field": "queue_minutes",
         "sampled": 1780000598,

@@ -23,5 +23,16 @@
   "citations": false,
   "collective_amount": false,
   "service_seconds": 360,
-  "measurement_tolerance": 3
+  "measurement_tolerance": 3,
+  "trusted_origins": [
+    "registered",
+    "patrol",
+    "terminal"
+  ],
+  "unverified_origins": [
+    "crowdsource"
+  ],
+  "short_report_minutes": 5,
+  "uncertainty_buffer_seconds": 180,
+  "near_close_seconds": 900
 }

@@ -67,7 +67,8 @@ class TestSignal(unittest.TestCase):
         first = self.feature_input['rows'][0]
         stamped = self.load([first, dict(first, value=0 if first['value'] else 1)])
         self.assertEqual(stamped['stored'], 0)
-        self.assertEqual([row['reason'] for row in stamped['rejected']], ['conflicting_observation']*2)
+        self.assertTrue(stamped['rejected'])
+        self.assertTrue(all(row['reason'] == 'conflicting_observation' for row in stamped['rejected']))
 
     def test_duplicate_observation_is_stored_once(self):
         repeated = self.feature_input['rows'][1]

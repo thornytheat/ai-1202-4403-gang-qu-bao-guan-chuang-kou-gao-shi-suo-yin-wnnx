@@ -84,6 +84,11 @@ CREATE TABLE IF NOT EXISTS actions (
     PRIMARY KEY(principal, action_id)
 );
 CREATE INDEX IF NOT EXISTS actions_item ON actions(item_id, kind, happened);
+CREATE TABLE IF NOT EXISTS rejected_observations (
+    stream_generation INTEGER NOT NULL, happened INTEGER NOT NULL, line_no INTEGER NOT NULL,
+    reason TEXT NOT NULL, payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rejected_observations_clock ON rejected_observations(happened);
 '''
 
 
@@ -191,3 +196,23 @@ class NoticeJournal:
         dispatch_form = {'actor':broker_principal,'action':action_id,'request':request_id,'item':item_id,
                     'kind':kind,'at':happened,'body':encoded(extra)}
         self.sql.execute('INSERT INTO actions VALUES (:actor,:action,:request,:item,:kind,:at,:body)',dispatch_form)
+
+    def record_rejected_observations(self, generation, happened, rejects):
+        for issue in rejects:
+            self.sql.execute('INSERT INTO rejected_observations VALUES (?,?,?,?,?)',
+                             (generation, happened, issue['row'], issue['reason'], encoded(issue.get('payload'))))
+
+    def rejected_observations(self, as_of, identifiers=None):
+        clause = 'happened<=?'
+        parameters = [as_of]
+        if identifiers is not None:
+            allowed = sorted(set(identifiers))
+            marks = ','.join('?' for _ in allowed)
+            clause += f" AND json_extract(payload,'$.identifier') IN ({marks})"
+            parameters.extend(allowed)
+        rows = self.sql.execute(
+            'SELECT stream_generation, happened, line_no, reason, payload FROM rejected_observations '
+            f'WHERE {clause} ORDER BY happened, line_no', parameters).fetchall()
+        return tuple({'generation': row['stream_generation'], 'happened': row['happened'],
+                      'row': row['line_no'], 'reason': row['reason'], 'payload': json.loads(row['payload'])}
+                     for row in rows)

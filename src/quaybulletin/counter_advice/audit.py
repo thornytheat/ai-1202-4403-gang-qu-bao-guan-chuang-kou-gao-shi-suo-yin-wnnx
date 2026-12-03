@@ -14,10 +14,11 @@ def assemble(service_desk, service_desk_terms, counter_hits, customs_review, dis
     ledger['as_of'] = service_desk['at']
     counter_record = dispatch.describe()
     shift_status, booth_records = counter_record.pop('status'),counter_record.pop('items')
+    trip_advice = counter_record.pop('trip_advice', None)
     recorded = dict(normalized=service_desk_terms.text,anchors=service_desk_terms.anchors,replacements=service_desk_terms.replacements)
     recalled = dict(channels=counter_hits.channels,diagnostics=counter_hits.diagnostics,fallback=counter_hits.reason)
     context = tuple(dict.fromkeys((*service_desk_terms.terms,*service_desk_terms.context_terms)))
-    return ledger | {'customs_desks':booth_records,'outcome':shift_status,'details':counter_record,
+    return ledger | {'customs_desks':booth_records,'outcome':shift_status,'trip_advice':trip_advice,'details':counter_record,
                      'eligible_count':len(customs_review.accepted),'rejected':customs_review.reasons,
                      'query':recorded,'retrieval':recalled,'context_terms':context,
                      'referenced_receipt':service_desk.get('from_request') if service_desk_terms.continuation else None,

@@ -7,10 +7,11 @@ from .bulletin_editions.service import BulletinEditionsCatalog
 from .terminal_opening.contracts import TerminalOpeningDemand
 from .terminal_opening.service import TerminalOpeningRestrictions
 from .desk_postings.service import DeskPostingsFinder
-from .queue_estimates.service import QueueEstimatesObservations, freshness, selection_counts
+from .queue_estimates.service import QueueEstimatesObservations, freshness, selection_counts, signal_audit
 from .counter_selection.service import CounterSelectionDeskDecision
 from .counter_advice.contracts import CounterAdviceBinding
 from .counter_advice.service import CounterAdviceReceipts
+from .trip_advice import advise as trip_advise
 
 
 
@@ -130,6 +131,8 @@ class NoticeDesk:
             trial.log_display(terminal_book_transaction,control,picked.details['routing'],now)
         picked.details['signal_summary'] = selection_counts(values)
         picked.details['signal_freshness'] = freshness(values,self.settings['feature_ttl'])
+        picked.details['signal_audit'] = signal_audit(values)
+        picked.details['trip_advice'] = trip_advise(tuple(line.candidate for line in picked.lines), when, self.settings).describe()
         return picked
 
     def receipt(self, broker, request_id):
